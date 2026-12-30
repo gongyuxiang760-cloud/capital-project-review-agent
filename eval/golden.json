@@ -1,0 +1,13 @@
+{
+  "description": "8 份完全合成的建议书样例，用于演示规则预审的可重复评测。期望值为演示口径，不代表官方评审标准。",
+  "cases": [
+    {"id": "pass-01", "file": "samples/pass-01-运维检修用房新建项目.md", "expected_verdict": "green", "expected_rules": []},
+    {"id": "pass-02", "file": "samples/pass-02-营销服务用房改造项目.md", "expected_verdict": "green", "expected_rules": []},
+    {"id": "warn-01", "file": "samples/warn-01-生产管理用房新建项目.md", "expected_verdict": "yellow", "expected_rules": ["R04", "R08"]},
+    {"id": "warn-02", "file": "samples/warn-02-物资周转库新建项目.md", "expected_verdict": "yellow", "expected_rules": ["R06", "R07"]},
+    {"id": "fail-01", "file": "samples/fail-01-投资估算不平且资金待定.md", "expected_verdict": "red", "expected_rules": ["R03", "R04", "R09"]},
+    {"id": "fail-02", "file": "samples/fail-02-缺建设规模章节且边建边批.md", "expected_verdict": "red", "expected_rules": ["R01", "R10"]},
+    {"id": "fail-03", "file": "samples/fail-03-资金未明确且分年度投资不一致.md", "expected_verdict": "red", "expected_rules": ["R02", "R06", "R09", "R11"]},
+    {"id": "fail-04", "file": "samples/fail-04-人均面积超限且面积表不一致.md", "expected_verdict": "red", "expected_rules": ["R05", "R12"]}
+  ]
+}

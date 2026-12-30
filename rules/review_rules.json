@@ -1,0 +1,30 @@
+{
+  "pack_name": "生产辅助基建项目建议书预审规则包（脱敏演示版）",
+  "version": "1.0.0-demo",
+  "disclaimer": "本规则包为对外演示用合成规则与合成阈值，不是任何客户或监管机构的正式评审口径。",
+  "rules": [
+    {"id": "R01", "title": "建议书章节完整性", "clause": "评审要点 第一章·结构完整性", "severity": "red", "critical_sections": ["现有用房", "必要性", "建设规模", "投资估算"]},
+    {"id": "R02", "title": "必填要素齐全性", "clause": "评审要点 第二章·项目基本信息", "severity": "red"},
+    {"id": "R03", "title": "投资估算分项与合计一致", "clause": "评审要点 第三章·投资估算", "severity": "red"},
+    {"id": "R04", "title": "单位建筑面积造价合理性", "clause": "评审要点 第三章·造价指标", "severity": "red"},
+    {"id": "R05", "title": "人均建筑面积合理性", "clause": "评审要点 第四章·建设规模", "severity": "red"},
+    {"id": "R06", "title": "建设工期与分年度投资计划", "clause": "评审要点 第五章·工期与投资计划", "severity": "red"},
+    {"id": "R07", "title": "现有资产处置方案", "clause": "评审要点 第六章·存量资产处置", "severity": "red"},
+    {"id": "R08", "title": "建设必要性依据引用", "clause": "评审要点 第一章·立项依据", "severity": "yellow"},
+    {"id": "R09", "title": "资金来源明确性", "clause": "评审要点 第二章·资金来源", "severity": "red"},
+    {"id": "R10", "title": "合规红线词扫描", "clause": "评审要点 第七章·合规红线", "severity": "red"},
+    {"id": "R11", "title": "预备费率合理性", "clause": "评审要点 第三章·费用构成", "severity": "yellow"},
+    {"id": "R12", "title": "功能分区面积合计与总建筑面积一致", "clause": "评审要点 第四章·面积表内部一致性", "severity": "yellow"}
+  ],
+  "thresholds": {
+    "unit_cost_yellow": 6500,
+    "unit_cost_red": 9500,
+    "area_per_person_yellow": 25,
+    "area_per_person_red": 35,
+    "schedule_months_yellow": 24,
+    "schedule_months_red": 36,
+    "preliminary_rate_min": 0.03,
+    "preliminary_rate_max": 0.08,
+    "redline_words": ["未批先建", "边建边批", "先建后补", "化整为零", "规避审批", "未批先动"]
+  }
+}

@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>项目建议书预审智能体 · 脱敏演示</title>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --yellow: #b45309;
+      --yellow-soft: #fffbeb;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --radius: 14px;
+      --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: #0f1b36;
+      color: #e6edff;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #2563eb;
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 15px; letter-spacing: .5px;
+      color: #fff;
+    }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }
+    .topbar .sub { color: #9db1d9; font-size: 12.5px; margin-top: 2px; }
+    .topbar .spacer { flex: 1; }
+    .top-chip {
+      border: 1px solid rgba(157, 177, 217, .35);
+      color: #c8d7f7;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .page { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+    .control-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .control-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .control-row label { font-weight: 600; font-size: 13px; color: #334155; }
+    select#sampleSelect {
+      min-width: 340px; max-width: 100%;
+      padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff;
+    }
+    .btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--ink);
+      padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 13px;
+      transition: .15s ease;
+    }
+    .btn:hover { border-color: #94a3b8; background: #f8fafc; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: #1e40af; }
+    .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn.danger { color: var(--red); border-color: #fecaca; background: var(--red-soft); }
+    .btn.good { color: var(--green); border-color: #a7f3d0; background: var(--green-soft); }
+    .btn.warn { color: var(--yellow); border-color: #fde68a; background: var(--yellow-soft); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .sample-meta { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+    details.custom-box { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+    details.custom-box summary { cursor: pointer; color: var(--primary); font-size: 13px; font-weight: 600; }
+    .custom-grid { display: grid; gap: 8px; margin-top: 10px; }
+    .custom-grid input, .custom-grid textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 11px; background: #fff;
+    }
+    .custom-grid textarea { resize: vertical; min-height: 110px; font-family: var(--mono); font-size: 12.5px; }
+    .workspace { display: grid; grid-template-columns: minmax(340px, 0.9fr) minmax(480px, 1.35fr); gap: 18px; align-items: start; }
+    @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel-soft);
+    }
+    .panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 650; }
+    .panel-head .hint { color: var(--muted); font-size: 12px; }
+    .doc-scroll { max-height: 76vh; overflow: auto; padding: 16px 18px 22px; }
+    .doc-title { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+    .doc-sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+    .doc-section { margin-bottom: 16px; }
+    .doc-section-title { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 6px; letter-spacing: .3px; }
+    .doc-para {
+      margin: 0 0 6px; padding: 5px 8px 5px 34px; position: relative;
+      border-radius: 7px; color: #334155; font-size: 13px; border-left: 3px solid transparent;
+    }
+    .doc-para .pnum {
+      position: absolute; left: 6px; top: 5px; color: #94a3b8; font-family: var(--mono); font-size: 11px;
+    }
+    .doc-para.hit-soft { background: #f8fafc; border-left-color: #cbd5e1; }
+    .doc-para.hit { background: #fff7ed; border-left-color: #f59e0b; font-weight: 600; color: #7c2d12; }
+    .doc-para.hit-red { background: #fef2f2; border-left-color: var(--red); font-weight: 600; color: #7f1d1d; }
+    .doc-para.hit-yellow { background: #fffbeb; border-left-color: #f59e0b; font-weight: 600; color: #78350f; }
+    .empty-state { padding: 48px 24px; text-align: center; color: var(--muted); }
+    .empty-state h3 { color: var(--ink); margin: 0 0 8px; font-size: 17px; }
+    .result-body { padding: 16px 18px 20px; }
+    .verdict-banner {
+      border-radius: 12px; padding: 15px 16px; border: 1px solid var(--line);
+      display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    }
+    .verdict-banner.red { background: var(--red-soft); border-color: #fecaca; }
+    .verdict-banner.yellow { background: var(--yellow-soft); border-color: #fde68a; }
+    .verdict-banner.green { background: var(--green-soft); border-color: #a7f3d0; }
+    .verdict-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+      font-weight: 700; font-size: 13px; white-space: nowrap;
+    }
+    .verdict-banner.red .verdict-pill { background: var(--red); color: #fff; }
+    .verdict-banner.yellow .verdict-pill { background: #d97706; color: #fff; }
+    .verdict-banner.green .verdict-pill { background: var(--green); color: #fff; }
+    .verdict-main { flex: 1; min-width: 220px; }
+    .verdict-main h3 { margin: 0 0 2px; font-size: 17px; }
+    .verdict-main p { margin: 0; color: #475569; font-size: 12.5px; }
+    .score-box { text-align: center; padding-left: 16px; border-left: 1px dashed #cbd5e1; }
+    .score-box .num { font-size: 26px; font-weight: 750; line-height: 1.1; }
+    .score-box .lbl { font-size: 11.5px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)); gap: 8px; margin-top: 12px; }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+    .kpi .v { font-size: 18px; font-weight: 700; }
+    .kpi .k { font-size: 11.5px; color: var(--muted); }
+    .kpi.red .v { color: var(--red); }
+    .kpi.yellow .v { color: var(--yellow); }
+    .kpi.green .v { color: var(--green); }
+    .trace { margin-top: 14px; display: grid; gap: 6px; }
+    .trace-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; font-size: 12.5px; color: #475569; }
+    .trace-idx { width: 20px; height: 20px; border-radius: 50%; background: #e2e8f0; color: #475569; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .trace-item.done .trace-idx { background: #dbeafe; color: var(--primary); }
+    .trace-item .t { font-weight: 650; color: #334155; margin-right: 6px; }
+    .trace-ms { color: #94a3b8; font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 10px; }
+    .tab-pill { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; color: #475569; }
+    .tab-pill.active { background: #0f1b36; border-color: #0f1b36; color: #fff; }
+    .toolbar .spacer { flex: 1; }
+    .finding {
+      border: 1px solid var(--line); border-left-width: 4px; border-radius: 11px;
+      padding: 12px 13px; margin-bottom: 10px; background: #fff; cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .finding:hover { background: #fbfdff; border-color: #cbd5e1; }
+    .finding.active { border-color: var(--primary); background: var(--primary-soft); }
+    .finding.sev-red { border-left-color: var(--red); }
+    .finding.sev-yellow { border-left-color: #f59e0b; }
+    .finding.sev-green { border-left-color: var(--green); }
+    .finding-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .badge { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+    .badge.red { background: #fee2e2; color: #991b1b; }
+    .badge.yellow { background: #fef3c7; color: #92400e; }
+    .badge.green { background: #d1fae5; color: #065f46; }
+    .badge.gray { background: #e2e8f0; color: #334155; }
+    .rule-id { font-family: var(--mono); font-size: 11.5px; color: #64748b; font-weight: 700; }
+    .finding-head h4 { margin: 0; font-size: 13.5px; font-weight: 650; }
+    .clause { margin-left: auto; color: #94a3b8; font-size: 11.5px; }
+    .finding-msg { margin: 7px 0 6px; font-size: 13.5px; color: #1e293b; }
+    .evidence-list { display: grid; gap: 4px; margin: 6px 0; }
+    .evidence-item {
+      font-size: 12px; background: var(--panel-soft); border: 1px solid var(--line);
+      border-radius: 8px; padding: 5px 8px; color: #475569; word-break: break-word;
+    }
+    .evidence-item .pn { font-family: var(--mono); color: #64748b; font-weight: 700; margin-right: 4px; }
+    .suggestion { font-size: 12.5px; color: #334155; background: #f1f5f9; border-radius: 8px; padding: 6px 9px; margin: 6px 0; }
+    .review-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .review-row input {
+      flex: 1; min-width: 160px; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px;
+    }
+    .acted-note { margin-top: 8px; font-size: 12px; color: #334155; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 9px; border-radius: 8px; }
+    .acted-note.reject { background: #fef2f2; border-color: #fecaca; }
+    .acted-note.override { background: #fffbeb; border-color: #fde68a; }
+    .passed-list { display: grid; gap: 6px; }
+    .passed-item { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border: 1px dashed #cbd5e1; border-radius: 9px; font-size: 12.5px; color: #475569; }
+    .passed-item .ok { color: var(--green); font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+    .finalize-bar {
+      margin-top: 14px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 11px;
+      background: var(--panel-soft); display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
+    }
+    .finalize-bar input { flex: 1; min-width: 150px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .finalize-bar .note { width: 100%; font-size: 12px; color: var(--muted); }
+    .banner-archived { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 13px; }
+    .bottom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 1080px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .history-item {
+      display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line);
+      cursor: pointer; background: #fff;
+    }
+    .history-item:hover { background: var(--panel-soft); }
+    .history-item:last-child { border-bottom: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .dot.green { background: var(--green); }
+    .dot.yellow { background: #d97706; }
+    .dot.red { background: var(--red); }
+    .history-main { flex: 1; min-width: 0; }
+    .history-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-meta { font-size: 11.5px; color: var(--muted); }
+    .audit-item { padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: #475569; }
+    .audit-item:last-child { border-bottom: none; }
+    .audit-item .ts { font-family: var(--mono); font-size: 11px; color: #94a3b8; margin-right: 6px; }
+    .audit-item .act { font-weight: 650; color: #334155; margin-right: 4px; }
+    .muted { color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f1b36; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: .2s ease; z-index: 99; max-width: 80vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 27, 54, .55); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 14px; width: min(920px, 100%); max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .modal-head h3 { margin: 0; font-size: 15px; flex: 1; }
+    .modal-body { padding: 14px 16px; overflow: auto; }
+    .modal-body pre {
+      margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--mono);
+      font-size: 12.5px; line-height: 1.65; background: #f8fafc; border: 1px solid var(--line);
+      border-radius: 10px; padding: 14px;
+    }
+    .footer-note { margin-top: 22px; color: #94a3b8; font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">审</div>
+    <div>
+      <h1>项目建议书预审智能体</h1>
+      <div class="sub">规则确定性判定 · 证据回原文 · 人工复核闸门 · 审计归档</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="top-chip" id="packChip">规则包 v1.0.0-demo</span>
+    <span class="top-chip">离线演示 · 合成数据</span>
+  </header>
+
+  <div class="page">
+    <section class="control-panel">
+      <div class="control-row">
+        <label for="sampleSelect">内置合成样例</label>
+        <select id="sampleSelect"></select>
+        <button class="btn primary" id="runBtn">开始预审</button>
+        <button class="btn" id="refreshBtn">刷新记录</button>
+        <span class="muted" id="packDisclaimer" style="font-size:12px; flex-basis:100%;"></span>
+      </div>
+      <details class="custom-box">
+        <summary>粘贴自定义建议书文本（按章节标题 /「字段：值」格式）</summary>
+        <div class="custom-grid">
+          <input id="customTitle" placeholder="文档标题（可选）" />
+          <textarea id="customText" placeholder="## 一、项目概述&#10;项目名称：……&#10;建设单位：……"></textarea>
+          <div><button class="btn" id="runCustomBtn">预审这段文本</button></div>
+        </div>
+      </details>
+    </section>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>源文档</h2>
+          <span class="hint" id="docHint">点击右侧命中项，证据段落高亮</span>
+        </div>
+        <div class="doc-scroll" id="docPane">
+          <div class="empty-state"><h3>预览建议书原文</h3><p>从上方选择一个合成样例，点击「开始预审」。</p></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>预审结果</h2>
+          <span class="hint" id="resultHint">—</span>
+        </div>
+        <div class="result-body" id="resultPane">
+          <div class="empty-state">
+            <h3>等待开始预审</h3>
+            <p>系统将执行 12 条规则扫描，把每条结论绑定到原文段落，并进入人工复核队列。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel">
+        <div class="panel-head"><h2>预审记录</h2><span class="hint" id="historyHint">—</span></div>
+        <div id="historyPane"><div class="empty-state" style="padding:24px;">暂无记录</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>审计轨迹</h2><span class="hint">谁在何时做了什么</span></div>
+        <div id="auditPane"><div class="empty-state" style="padding:24px;">暂无审计事件</div></div>
+      </section>
+    </div>
+
+    <div class="footer-note">
+      演示说明：全部文档、规则阈值与结论均为合成示例，不代表任何客户或监管机构的正式口径；系统不自动修改正式稿，不替代专家终审。
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="exportModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exportTitle">预审证据包</h3>
+        <button class="btn small" id="copyExportBtn">复制 Markdown</button>
+        <button class="btn small primary" id="downloadExportBtn">下载 .md</button>
+        <button class="btn small" id="closeExportBtn">关闭</button>
+      </div>
+      <div class="modal-body"><pre id="exportPre"></pre></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      samples: [],
+      rulesMeta: {},
+      review: null,
+      previewSample: null,
+      activeFindingId: null,
+      filter: 'all',
+      history: [],
+      stats: null,
+      audit: [],
+      exportMarkdown: null,
+      notes: {},
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const verdictClass = (v) => (v === 'red' ? 'red' : v === 'yellow' ? 'yellow' : 'green');
+    const verdictText = (r) => (r === 'red' ? '红灯' : r === 'yellow' ? '黄灯' : '通过');
+    const statusLabel = (s) => ({ pending: '待复核', ready: '可归档', finalized: '已归档' }[s] || s);
+    const auditLabel = (a) => ({ run_review: '发起预审', review_finding: '人工复核', finalize: '归档证据包' }[a] || a);
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      const ct = res.headers.get('content-type') || '';
+      const data = ct.includes('application/json') ? await res.json() : await res.text();
+      if (!res.ok) throw new Error((data && data.error) || `请求失败 (${res.status})`);
+      return data;
+    }
+
+    function renderDoc(paragraphs, title, meta) {
+      const pane = $('docPane');
+      if (!paragraphs || !paragraphs.length) {
+        pane.innerHTML = '<div class="empty-state"><h3>暂无文档</h3><p>请选择样例后开始预审。</p></div>';
+        return;
+      }
+      const review = state.review;
+      const active = (review?.findings || []).find((f) => f.id === state.activeFindingId);
+      const activeParas = new Set(active ? active.evidence.map((e) => e.paragraph) : []);
+      const otherParas = new Map();
+      if (review && !active) {
+        (review.findings || []).forEach((f) => f.evidence.forEach((e) => {
+          if (!otherParas.has(e.paragraph)) otherParas.set(e.paragraph, f.severity);
+        }));
+      }
+      const groups = [];
+      paragraphs.forEach((p) => {
+        let g = groups[groups.length - 1];
+        if (!g || g.section !== p.section) { g = { section: p.section, items: [] }; groups.push(g); }
+        g.items.push(p);
+      });
+      let html = `<h3 class="doc-title">${esc(title)}</h3><div class="doc-sub">${esc(meta || '')}</div>`;
+      groups.forEach((g) => {
+        html += `<div class="doc-section"><div class="doc-section-title">${esc(g.section)}</div>`;
+        g.items.forEach((p) => {
+          let cls = 'doc-para';
+          if (activeParas.has(p.index)) cls += active.severity === 'red' ? ' hit hit-red' : ' hit hit-yellow';
+          else if (otherParas.has(p.index)) cls += ' hit-soft';
+          html += `<p class="${cls}" id="para-${p.index}"><span class="pnum">#${p.index}</span>${esc(p.text)}</p>`;
+        });
+        html += '</div>';
+      });
+      pane.innerHTML = html;
+      if (active && active.evidence.length) scrollToParagraph(active.evidence[0].paragraph);
+    }
+
+    function scrollToParagraph(idx) {
+      const el = document.getElementById(`para-${idx}`);
+      if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+
+    function renderFinding(f) {
+      const active = f.id === state.activeFindingId;
+      const note = state.notes[f.id] || '';
+      const ev = (f.evidence || []).map((e) =>
+        `<div class="evidence-item"><span class="pn">段落 #${e.paragraph}</span>${esc(e.section ? `（${e.section}）` : '')}「${esc(e.quote)}」</div>`
+      ).join('') || '<div class="evidence-item">文档缺少对应章节或字段，无原文段落可引用。</div>';
+      const sev = f.severity === 'red' ? 'red' : 'yellow';
+      let acted = '';
+      if (f.action) {
+        acted = `<div class="acted-note ${f.action}">已由 ${esc(f.acted_by || '复核人')} 于 ${esc(f.acted_at || '')} ${
+          f.action === 'accept' ? '采纳' : f.action === 'reject' ? '驳回' : '标记误报 / 改判'
+        }${f.action_note ? ` · 意见：${esc(f.action_note)}` : ''}</div>`;
+      }
+      return `<article class="finding sev-${sev} ${active ? 'active' : ''}" data-fid="${f.id}">
+        <div class="finding-head">
+          <span class="badge ${sev}">${verdictText(sev)}</span>
+          <span class="rule-id">${esc(f.rule_id)}</span>
+          <h4>${esc(f.title)}</h4>
+          <span class="clause">${esc(f.clause_ref)}</span>
+        </div>
+        <p class="finding-msg">${esc(f.message)}</p>
+        <div class="evidence-list">${ev}</div>
+        <div class="suggestion"><strong>处置建议：</strong>${esc(f.suggestion)}</div>
+        ${acted || `<div class="review-row">
+          <input data-note="${f.id}" placeholder="复核意见（标记误报 / 改判时必填）" value="${esc(note)}" />
+          <button class="btn small good" data-act="accept" data-id="${f.id}">采纳</button>
+          <button class="btn small danger" data-act="reject" data-id="${f.id}">驳回</button>
+          <button class="btn small warn" data-act="override" data-id="${f.id}">标记误报 / 改判</button>
+        </div>`}
+      </article>`;
+    }
+
+    function renderResult() {
+      const pane = $('resultPane');
+      const review = state.review;
+      if (!review) {
+        pane.innerHTML = '<div class="empty-state"><h3>等待开始预审</h3><p>系统将执行 12 条规则扫描，把每条结论绑定到原文段落，并进入人工复核队列。</p></div>';
+        $('resultHint').textContent = '—';
+        return;
+      }
+      const r = review.result;
+      const s = r.summary;
+      const pf = review.progress;
+      const cls = verdictClass(r.verdict);
+      const desc = r.verdict === 'red'
+        ? '存在硬性风险项，须逐条人工复核并补正后再提交。'
+        : r.verdict === 'yellow'
+          ? '存在需补充说明的事项，建议补正后提交专家复核。'
+          : '未命中风险项，可进入专家复核流程。';
+      const filtered = state.filter === 'red' ? review.findings.filter((f) => f.severity === 'red')
+        : state.filter === 'yellow' ? review.findings.filter((f) => f.severity === 'yellow')
+        : review.findings;
+      let body = `
+        <div class="verdict-banner ${cls}">
+          <span class="verdict-pill">${esc(r.verdict_label)}</span>
+          <div class="verdict-main">
+            <h3>${esc(review.title)}</h3>
+            <p>${desc}</p>
+          </div>
+          <div class="score-box"><div class="num">${review.score}<span style="font-size:12px;color:#94a3b8;">/100</span></div><div class="lbl">合规评分（演示）</div></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi green"><div class="v">${s.checks_passed}/${s.checks_total}</div><div class="k">规则通过</div></div>
+          <div class="kpi red"><div class="v">${s.red}</div><div class="k">红灯发现</div></div>
+          <div class="kpi yellow"><div class="v">${s.yellow}</div><div class="k">黄灯发现</div></div>
+          <div class="kpi"><div class="v">${s.evidence_refs}</div><div class="k">证据引用</div></div>
+          <div class="kpi"><div class="v">${pf.red_reviewed}/${pf.red_total}</div><div class="k">红灯复核进度</div></div>
+        </div>
+        <div class="trace">
+          ${r.trace.map((t, i) => `<div class="trace-item done"><div class="trace-idx">${i + 1}</div><div><span class="t">${esc(t.step)}</span>${esc(t.detail)}</div><div class="trace-ms">${t.ms} ms</div></div>`).join('')}
+        </div>
+        <div class="toolbar">
+          <button class="tab-pill ${state.filter === 'all' ? 'active' : ''}" data-filter="all">全部发现 ${review.findings.length}</button>
+          <button class="tab-pill ${state.filter === 'red' ? 'active' : ''}" data-filter="red">红灯 ${s.red}</button>
+          <button class="tab-pill ${state.filter === 'yellow' ? 'active' : ''}" data-filter="yellow">黄灯 ${s.yellow}</button>
+          <button class="tab-pill ${state.filter === 'passed' ? 'active' : ''}" data-filter="passed">通过的规则 ${r.passed_checks.length}</button>
+          <span class="spacer"></span>
+          <span class="muted" style="font-size:12px;">预审编号 PR-${String(review.id).padStart(4, '0')}</span>
+        </div>`;
+      if (state.filter === 'passed') {
+        body += `<div class="passed-list">${r.passed_checks.map((c) => `<div class="passed-item"><span class="ok">通过</span><span class="rule-id">${esc(c.rule_id)}</span><span>${esc(c.title)}</span><span class="clause" style="margin-left:auto;">${esc(c.clause_ref)}</span></div>`).join('') || '<div class="empty-state">没有通过的规则</div>'}</div>`;
+      } else if (!filtered.length) {
+        body += `<div class="empty-state" style="padding:26px;"><h3>该类别下没有发现</h3><p>可以切换上方标签查看其他结果。</p></div>`;
+      } else {
+        body += filtered.map(renderFinding).join('');
+      }
+      if (review.status === 'finalized') {
+        body += `<div class="banner-archived">已由 <strong>${esc(review.reviewer || '复核人')}</strong> 于 ${esc(review.finalized_at || '')} 完成复核并归档证据包。</div>
+          <div class="finalize-bar"><button class="btn primary" id="viewExportBtn">查看 / 下载证据包</button><span class="muted" style="font-size:12px;">归档后仍可查看全部证据与审计记录</span></div>`;
+      } else {
+        const disabled = pf.can_finalize ? '' : 'disabled';
+        body += `<div class="finalize-bar">
+          <input id="reviewerInput" placeholder="复核人姓名 / 工号（归档必填）" value="${esc(review.reviewer || '')}" />
+          <button class="btn primary" id="finalizeBtn" ${disabled}>归档并生成证据包</button>
+          <div class="note">${pf.can_finalize ? '红灯发现已全部复核，可归档并导出证据包。' : `还有 ${pf.red_total - pf.red_reviewed} 条红灯发现待人工复核，完成后才允许归档。`}</div>
+        </div>`;
+      }
+      pane.innerHTML = body;
+      $('resultHint').textContent = `PR-${String(review.id).padStart(4, '0')} · ${statusLabel(review.status)}`;
+    }
+
+    function renderAll() {
+      const r = state.review;
+      if (r) {
+        renderDoc(r.result.paragraphs, r.title, `PR-${String(r.id).padStart(4, '0')} · 规则包 ${r.result.rule_pack.version} · 结论：${r.verdict_label}`);
+      } else if (state.previewSample) {
+        renderDoc(state.previewSample.paragraphs, state.previewSample.title, '预览模式 · 尚未运行预审');
+      } else {
+        renderDoc([], '', '');
+      }
+      renderResult();
+      renderHistory();
+      renderAudit();
+    }
+
+    function renderHistory() {
+      const pane = $('historyPane');
+      $('historyHint').textContent = state.reviewsTotal != null ? `共 ${state.reviewsTotal} 条 · 已归档 ${state.reviewsFinalized || 0} 条` : '—';
+      if (!state.history.length) {
+        pane.innerHTML = '<div class="empty-state" style="padding:24px;">暂无记录</div>';
+        return;
+      }
+      pane.innerHTML = state.history.map((h) => `
+        <div class="history-item" data-rid="${h.id}">
+          <span class="dot ${verdictClass(h.verdict)}"></span>
+          <div class="history-main">
+            <div class="history-title">${esc(h.title)}</div>
+            <div class="history-meta">PR-${String(h.id).padStart(4, '0')} · ${esc(h.created_at)} · ${esc(h.verdict_label)} · 红 ${h.red_count} / 黄 ${h.yellow_count}</div>
+          </div>
+          <span class="badge ${h.status === 'finalized' ? 'green' : h.status === 'ready' ? 'yellow' : 'gray'}">${statusLabel(h.status)}</span>
+        </div>`).join('');
+    }
+
+    function renderAudit() {
+      const pane = $('auditPane');
+      if (!state.audit.length) {
+        pane.innerHTML = '<div class="empty-state" style="padding:24px;">暂无审计事件</div>';
+        return;
+      }
+      pane.innerHTML = state.audit.slice(0, 30).map((a) => `
+        <div class="audit-item"><span class="ts">${esc(a.ts)}</span><span class="act">${esc(auditLabel(a.action))}</span>${a.review_id ? `· PR-${String(a.review_id).padStart(4, '0')} ` : ''}· ${esc(a.actor)}：${esc(a.detail)}</div>`).join('');
+    }
+
+    async function refreshLists() {
+      const [rev, aud] = await Promise.all([api('/api/reviews'), api('/api/audit')]);
+      state.history = rev.items || [];
+      state.stats = rev.stats || null;
+      state.reviewsTotal = rev.stats?.reviews_total ?? 0;
+      state.reviewsFinalized = rev.stats?.reviews_finalized ?? 0;
+      state.audit = aud.items || [];
+      renderHistory();
+      renderAudit();
+    }
+
+    function parsePreview(text, title) {
+      const paragraphs = [];
+      let section = '(正文)';
+      text.split(/\r?\n/).forEach((line) => {
+        const t = line.trim();
+        if (!t) return;
+        const h = t.match(/^#{1,3}\s+(.+)$/);
+        const n = t.match(/^([一二三四五六七八九十]+)、\s*(.+)$/);
+        if (h && !t.startsWith('## ')) { return; }
+        if (h || n) { section = h ? h[1].trim() : n[2].trim(); return; }
+        paragraphs.push({ index: paragraphs.length + 1, section, text: t.replace(/^[-*]\s*/, '').replace(/\*\*/g, '') });
+      });
+      return { title, paragraphs };
+    }
+
+    async function selectSample(id) {
+      $('sampleSelect').value = id;
+      try {
+        const s = await api(`/api/samples/${encodeURIComponent(id)}`);
+        state.previewSample = { title: s.title, paragraphs: parsePreview(s.text, s.title).paragraphs };
+        state.review = null;
+        state.activeFindingId = null;
+        state.filter = 'all';
+        renderAll();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function runReview(sampleId) {
+      const btn = $('runBtn');
+      btn.disabled = true;
+      btn.textContent = '预审中…';
+      try {
+        const payload = sampleId ? { sample_id: sampleId } : { text: $('customText').value, title: $('customTitle').value };
+        const data = await api('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        state.review = data;
+        state.activeFindingId = null;
+        state.filter = 'all';
+        renderAll();
+        await refreshLists();
+        toast(`预审完成：${data.verdict_label}，命中 ${data.findings.length} 条`);
+        $('resultPane').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) { toast(e.message); }
+      finally { btn.disabled = false; btn.textContent = '开始预审'; }
+    }
+
+    async function loadReview(id) {
+      try {
+        const data = await api(`/api/reviews/${id}`);
+        state.review = data;
+        state.activeFindingId = null;
+        state.filter = 'all';
+        state.notes = {};
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) { toast(e.message); }
+    }
+
+    async function actFinding(fid, action) {
+      const input = document.querySelector(`input[data-note="${fid}"]`);
+      const note = input ? input.value.trim() : (state.notes[fid] || '');
+      if (action === 'override' && !note) {
+        toast('标记误报 / 改判必须填写复核意见');
+        if (input) input.focus();
+        return;
+      }
+      try {
+        const data = await api(`/api/findings/${fid}/action`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, note, actor: '人工复核员' }),
+        });
+        state.review = data;
+        renderAll();
+        await refreshLists();
+        toast(`已${{ accept: '采纳', reject: '驳回', override: '标记误报/改判' }[action]}`);
+      } catch (e) { toast(e.message); }
+    }
+
+    async function finalizeReview() {
+      const reviewer = ($('reviewerInput')?.value || '').trim();
+      if (!reviewer) { toast('请填写复核人后再归档'); $('reviewerInput')?.focus(); return; }
+      try {
+        const data = await api(`/api/reviews/${state.review.id}/finalize`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reviewer }),
+        });
+        state.exportMarkdown = data.export_markdown;
+        delete data.export_markdown;
+        state.review = data;
+        renderAll();
+        await refreshLists();
+        openExportModal('预审证据包 · PR-' + String(data.id).padStart(4, '0'), state.exportMarkdown);
+        toast('已归档并生成证据包');
+      } catch (e) { toast(e.message); }
+    }
+
+    function openExportModal(title, markdown) {
+      $('exportTitle').textContent = title;
+      $('exportPre').textContent = markdown || '';
+      $('exportModal').classList.add('open');
+    }
+
+    async function openExportForReview(id) {
+      try {
+        const md = await api(`/api/reviews/${id}/export`);
+        state.exportMarkdown = md;
+        openExportModal(`预审证据包 · PR-${String(id).padStart(4, '0')}`, md);
+      } catch (e) { toast(e.message); }
+    }
+
+    function bindEvents() {
+      $('sampleSelect').addEventListener('change', (e) => selectSample(e.target.value));
+      $('runBtn').addEventListener('click', () => runReview($('sampleSelect').value));
+      $('runCustomBtn').addEventListener('click', () => {
+        if (!$('customText').value.trim()) { toast('请先粘贴建议书文本'); return; }
+        runReview(null);
+      });
+      $('refreshBtn').addEventListener('click', async () => { await refreshLists(); toast('记录已刷新'); });
+
+      $('resultPane').addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-act]');
+        if (actBtn) { e.stopPropagation(); actFinding(Number(actBtn.dataset.id), actBtn.dataset.act); return; }
+        const tab = e.target.closest('[data-filter]');
+        if (tab) { state.filter = tab.dataset.filter; renderResult(); return; }
+        const evItem = e.target.closest('.evidence-item');
+        if (evItem) {
+          const m = (evItem.textContent || '').match(/段落 #(\d+)/);
+          if (m) scrollToParagraph(m[1]);
+          return;
+        }
+        if (e.target.closest('#finalizeBtn')) { finalizeReview(); return; }
+        if (e.target.closest('#viewExportBtn')) { openExportForReview(state.review.id); return; }
+        const card = e.target.closest('.finding[data-fid]');
+        if (card) {
+          const fid = Number(card.dataset.fid);
+          state.activeFindingId = state.activeFindingId === fid ? null : fid;
+          renderAll();
+        }
+      });
+
+      $('resultPane').addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-note]');
+        if (inp) state.notes[inp.dataset.note] = inp.value;
+      });
+
+      $('historyPane').addEventListener('click', (e) => {
+        const item = e.target.closest('.history-item');
+        if (item) loadReview(Number(item.dataset.rid));
+      });
+
+      $('closeExportBtn').addEventListener('click', () => $('exportModal').classList.remove('open'));
+      $('exportModal').addEventListener('click', (e) => { if (e.target === $('exportModal')) $('exportModal').classList.remove('open'); });
+      $('copyExportBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(state.exportMarkdown || '');
+          toast('已复制 Markdown');
+        } catch { toast('复制失败，请手动选择文本复制'); }
+      });
+      $('downloadExportBtn').addEventListener('click', () => {
+        const blob = new Blob([state.exportMarkdown || ''], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `预审证据包-PR-${String(state.review?.id || 0).padStart(4, '0')}.md`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('exportModal').classList.remove('open'); });
+    }
+
+    async function init() {
+      bindEvents();
+      try {
+        const meta = await api('/api/samples');
+        state.samples = meta.items;
+        state.rulesMeta = meta.pack || {};
+        $('packChip').textContent = `规则包 ${meta.pack?.version || ''}`;
+        $('packDisclaimer').textContent = meta.pack?.disclaimer || '';
+        const groups = [['pass', '绿灯 · 通过样例'], ['warn', '黄灯 · 预警样例'], ['fail', '红灯 · 拦截样例']];
+        const sel = $('sampleSelect');
+        sel.innerHTML = groups.map(([tone, label]) => {
+          const items = state.samples.filter((x) => x.tone === tone);
+          if (!items.length) return '';
+          return `<optgroup label="${label}">${items.map((x) => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</optgroup>`;
+        }).join('');
+        await selectSample(state.samples[0]?.id);
+        await refreshLists();
+        if (state.history.length) await loadReview(state.history[0].id);
+      } catch (e) {
+        toast('初始化失败：' + e.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
